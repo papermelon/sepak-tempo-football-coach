@@ -3,17 +3,19 @@ import {FOOT_VIDEO} from './foot-camera.js';
 
 const audio = {echoCancellation:true, noiseSuppression:true};
 
-export function mountCoachMirror(onFeetReady) {
+export function mountCoachMirror(onFeetReady, onCameraChange = () => {}) {
   const byId = id => document.getElementById(id);
   const setup = byId('mirror-setup'), status = byId('mirror-state');
   const card = byId('pitch').closest('.pitch-card');
   let generation = 0, pendingAudio = null, readyForRound = false;
+  let sampleNumber = 0;
   function releaseAudio() { pendingAudio?.stop(); pendingAudio = null; }
   function label(message) { if (status.textContent !== message) status.textContent = message; }
   const feet = mountFeetPanel(byId('coach-feet-dock'), {
     autoCalibrate:true,
     onStatus(state) {
       setup.hidden = state === 'off';
+      onCameraChange(state);
       if (state !== 'ready') {
         readyForRound = false;
         delete card.dataset.foot;
@@ -24,6 +26,7 @@ export function mountCoachMirror(onFeetReady) {
       label(labels[state] || 'Camera off');
     },
     onFrame(frame) {
+      sampleNumber++;
       const previous = readyForRound;
       readyForRound = !!(frame.calibration && frame.tracking && frame.visible.every(Boolean));
       card.style.setProperty('--mirror-x', ((frame.torso?.x ?? 0)*100).toFixed(1)+'%');
@@ -47,12 +50,24 @@ export function mountCoachMirror(onFeetReady) {
   }
   return {
     stop,
+    get sampleNumber() { return sampleNumber; },
     get readyForRound() { return readyForRound; },
-    async getMicrophone(withCamera) {
-      if (!withCamera) return navigator.mediaDevices.getUserMedia({audio, video:false});
+    get active() { return !!feet.camera.stream; },
+    async setCamera(deviceId) {
+      const video = deviceId ? {...FOOT_VIDEO, deviceId:{exact:deviceId}} : FOOT_VIDEO;
+      const current = generation;
+      const stream = await navigator.mediaDevices.getUserMedia({audio:false,video});
+      if (current !== generation) { stream.getTracks().forEach(t => t.stop()); return; }
+      await feet.camera.start(() => Promise.resolve(stream));
+      if (!feet.camera.stream && current === generation) throw new Error('Camera could not start. Choose another camera.');
+    },
+    async getMicrophone(withCamera, micId, cameraId) {
+      const audioInput = micId ? {...audio,deviceId:{exact:micId}} : audio;
+      const videoInput = cameraId ? {...FOOT_VIDEO,deviceId:{exact:cameraId}} : FOOT_VIDEO;
+      if (!withCamera) return navigator.mediaDevices.getUserMedia({audio:audioInput, video:false});
       stop();
       const current = generation;
-      const stream = await navigator.mediaDevices.getUserMedia({audio, video:FOOT_VIDEO});
+      const stream = await navigator.mediaDevices.getUserMedia({audio:audioInput, video:videoInput});
       const mic = stream.getAudioTracks()[0], video = stream.getVideoTracks()[0];
       if (current !== generation || !mic || !video) {
         stream.getTracks().forEach(track=>track.stop());

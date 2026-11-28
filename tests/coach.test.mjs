@@ -1,3 +1,4 @@
+import {RoundFeedback} from '../dist/client/lib/round-feedback.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createVoiceSession} from '../worker/index.js';
@@ -6,6 +7,7 @@ import {PACES, adjacentPace, GuidedSession, practicePlan, sessionAt} from '../di
 test('each repeat takes exactly one preset step and clamps at the boundary', () => {
   assert.deepEqual(PACES.map(p => adjacentPace(p.id, -1).bpm), [40, 40, 60]);
   assert.deepEqual(PACES.map(p => adjacentPace(p.id, 0).bpm), [40, 60, 80]);
+  assert.deepEqual(PACES.map(p => adjacentPace(p.id, 1).bpm), [60, 80, 80]);
 });
 
 test('the 15-second practice round starts after a five-second count-in', () => {
@@ -33,6 +35,7 @@ test('the Live endpoint controls the model, tool schema, and credentials', async
     assert.equal(session.model, 'gpt-live-1.1');
     assert.equal(session.store, false);
     assert.equal(session.delegation.responses.tools[0].name, 'drill_control');
+    assert.ok(session.delegation.responses.tools[0].parameters.properties.action.enum.includes('faster'));
     assert.equal(transport.type, 'webrtc');
     return Response.json({transport:{type:'webrtc', sdp:'answer'}, session:{id:'private'}, extra:'server-only-example'});
   });
@@ -58,4 +61,16 @@ test('arcade setup exposes a dedicated audio-only start command', async () => {
     return Response.json({transport:{type:'webrtc',sdp:'answer'}});
   });
   assert.equal(response.status,201);
+});
+
+test('mid-round encouragement uses two sustained mirrored sides and speaks once', () => {
+  const live = new RoundFeedback();
+  for (const [time,side] of [[1,'left'],[1.2,'left'],[3,'right'],[3.2,'right']]) assert.equal(live.observe(time,side,time),null);
+  assert.equal(live.observe(5.5,null,5.5),'mirrored');
+  assert.equal(live.observe(9,'right',9),null);
+  for (const samples of [[],[[1,'left'],[2,'left']],[[1,'left'],[1.1,'right'],[1.2,null]]]) {
+    const report = new RoundFeedback();
+    for (const [time,side] of samples) report.observe(time,side,time);
+    assert.equal(report.observe(5.5,null,5.5),'steady');
+  }
 });

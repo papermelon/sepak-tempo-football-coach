@@ -89,10 +89,19 @@ try {
   await phase('count-in');
   assert.equal((await results())[2].selectedPace,'slow');
   await phase('between');
+  for (const [index,bpm,changed] of [[3,60,true],[4,80,true],[5,80,false]]) {
+    await action('faster','up'+index,'Let’s go faster.');
+    await phase('cue');
+    assert.match(await page.locator('#message').innerText(), changed ? /Up to/ : /already at the fastest/);
+    await phase('count-in');
+    const applied=(await results())[index];
+    assert.deepEqual([applied.paceChanged,applied.cuesPerMinute],[changed,bpm]);
+    await phase('between');
+  }
   await action('stop','end','Stop.');
   await phase('stopped');
   await page.waitForFunction(() => window.fixture.tracks.every(t => t.readyState === 'ended'));
-  assert.equal((await results())[3].status,'stopped');
-  console.log('Simulated Live calls, real browser playback: slower, floor, repeat and stop passed. Post-cue gap '+Math.round(timing)+' ms.');
+  assert.equal((await results()).at(-1).status,'stopped');
+  console.log('Simulated Live calls, real browser playback: slower, floor, repeat, faster, ceiling and stop passed. Post-cue gap '+Math.round(timing)+' ms.');
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

@@ -222,6 +222,7 @@ export function mountCoachDemo({onWatch = () => {}} = {}) {
   demoStarts.append(mic, options);
   showCoach(false);
   return {
+    narration,
     startPractice() {
       firstRoundStarted = true;
       handoff();

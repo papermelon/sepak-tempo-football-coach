@@ -9,18 +9,18 @@ export class GuidedPacer {
     for (const oscillator of this.nodes) { try { oscillator.stop(); } catch {} oscillator.disconnect(); }
     this.nodes.clear(); this.session=null;
   }
-  tick(session, enabled=true) {
+  tick(session, enabled=true, speakSides=true) {
     if (!enabled || session.since === null || session.clock.state !== 'running') { this.stop(); return; }
     if (this.session !== session) this.reset(session);
     const now=session.snapshot().elapsed;
     const from=Math.max(this.cursor,now+.01), to=now+.12;
     for (const beat of paceBeatsBetween(session.plan,from,to)) {
       const clock=session.clock, time=session.since+beat.time-session.elapsed;
-      const clip = this.spoken.get(beat.side);
+      const clip = speakSides && this.spoken.get(beat.side);
       if (clip) {
         const source = clock.createBufferSource();
         source.buffer = clip;
-        source.connect(clock.destination);
+        source.connect(this.output || clock.destination);
         source.onended = () => { this.nodes.delete(source); source.disconnect(); };
         this.nodes.add(source);
         source.start(time);
@@ -30,7 +30,7 @@ export class GuidedPacer {
       oscillator.frequency.value=beat.side === 'Left' ? 520 : 650;
       gain.gain.setValueAtTime(0,time); gain.gain.linearRampToValueAtTime(.06,time+.008);
       gain.gain.linearRampToValueAtTime(0,time+.07);
-      oscillator.connect(gain); gain.connect(clock.destination);
+      oscillator.connect(gain); gain.connect(this.output || clock.destination);
       oscillator.onended=()=>{this.nodes.delete(oscillator);oscillator.disconnect();gain.disconnect();};
       this.nodes.add(oscillator); oscillator.start(time); oscillator.stop(time+.08);
     }

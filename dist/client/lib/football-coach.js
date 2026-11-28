@@ -1,16 +1,18 @@
+import {mountCoachDevices} from './coach-devices.js';
 import {mountCoachDemo} from './coach-demo.js';
 import {mountCoachMirror} from './coach-mirror.js';
 import {PACES, adjacentPace, practicePlan, GuidedSession} from './guided-session.js';
 import {GuidedPacer} from './guided-pacer.js';
 import {LiveCoach} from './coach-live.js';
+import {RoundFeedback} from './round-feedback.js';
 
 const $ = id => document.getElementById(id);
 const court = $('pitch').closest('.pitch-card');
 const pacer = new GuidedPacer();
-let startWhenFramed = false;
+let startWhenFramed = false, devices, outputGain;
 const mirror = mountCoachMirror(() => {
   if (startWhenFramed && phase === 'armed') startRound();
-});
+}, () => devices?.update());
 const coachDemo = mountCoachDemo({onWatch() {
   if (voice || phase !== 'ready') stop('Training setup closed. Watch Coach, then start training when ready.');
   else mirror.stop();
@@ -18,14 +20,30 @@ const coachDemo = mountCoachDemo({onWatch() {
 }});
 const clips = new Map();
 const cueText = {
+  steady:'Nice and steady. One short touch at a time.',
+  mirrored:'Your player mirrored both sides. Nice and steady.',
   easier: 'Use the inside of your foot and keep each touch short. Let’s try that at an easier pace.',
+  faster60: 'Up to sixty cues a minute. Let’s go again.',
+  faster80: 'Up to eighty cues a minute. Let’s go again.',
+  ceiling: 'You’re already at the fastest pace. Let’s go again at eighty.',
   floor: 'Use the inside of your foot and keep each touch short. You’re already at the slowest pace. Let’s try again here.',
   repeat: 'Let’s repeat at the same pace.',
   stop: 'Practice stopped.',
 };
 let selected = PACES[1], phase = 'ready', round = 0, generation = 0;
 let voice, clock, session, frame, idleTimer, beatTimer, resolveBeat, cancelClip;
+let roundFeedback, feedbackLine = '';
 let lastCount = 0, countTone, transcript = '', voiceIssue = '';
+
+devices = mountCoachDevices({
+  getLive:() => voice, getPhase:() => phase, mirror, narration:coachDemo.narration,
+  setCameraMode(enabled) {
+    court.dataset.view = enabled ? 'camera' : 'voice';
+    if (!enabled && startWhenFramed && phase === 'armed') startRound();
+    render();
+  },
+  async getAudio() { await unlock(); return {context:clock,gain:outputGain}; },
+});
 
 function sayStatus(title, message) {
   $('voice-state').textContent = title;
@@ -33,6 +51,7 @@ function sayStatus(title, message) {
 }
 
 function render() {
+  devices.update();
   const between = phase === 'between', ready = phase === 'ready' || phase === 'stopped';
   const connecting = phase === 'connecting';
 
@@ -57,7 +76,7 @@ function render() {
     paused:'Practice paused. Say “resume” or “stop”.',
     'count-in':'Coach is listening. Say “pause” or “stop”.',
     practice:'Coach is listening. Say “pause” or “stop”.',
-    between:'Tell Coach how it felt, or say “repeat”, “slower”, or “stop”.',
+    between:'Tell Coach how it felt, or say “repeat”, “slower”, “faster”, or “stop”.',
   };
   const feedback = {
     connecting:'Allow device access, then step back with the ball.',
@@ -65,7 +84,7 @@ function render() {
     checkin:'Coach is speaking. Get ready to reply.',
     cue:$('message').textContent,
   };
-  const hint = feedback[phase] || voiceIssue || (voice?.ready && hints[phase]);
+  const hint = voice?.userMuted ? 'Microphone muted. Unmute in Camera and audio settings to speak.' : (phase === 'practice' && feedbackLine) || feedback[phase] || voiceIssue || (voice?.ready && hints[phase]);
   $('voice-hint').hidden = !hint;
   $('voice-hint').textContent = hint || '';
   if (phase === 'armed' || phase === 'paused') {
@@ -74,12 +93,18 @@ function render() {
     $('between-voice').lastElementChild.textContent = phase === 'armed' ? (startWhenFramed ? 'Show your head and both shoes. Your count-in will start automatically.' : 'Get into position with the ball.') : voice?.ready ? 'Say “resume” to continue.' : 'Select Resume when ready.';
   } else {
     $('between-voice').firstElementChild.textContent = 'Coach is listening';
-    $('between-voice').lastElementChild.textContent = 'Say “repeat”, “slower”, or “stop”.';
+    $('between-voice').lastElementChild.textContent = 'Say “repeat”, “slower”, “faster”, or “stop”.';
+  }
+  if (voice?.userMuted && !$('between-voice').hidden) {
+    $('between-voice').firstElementChild.textContent = 'Microphone muted';
+    $('between-voice').lastElementChild.textContent = 'Unmute the microphone or use the buttons.';
   }
   $('manual').hidden = !ready && !connecting;
   $('repeat').hidden = !between;
   $('slower').hidden = !between;
   $('slower').disabled = selected === PACES[0];
+  $('faster').hidden = !between;
+  $('faster').disabled = selected === PACES.at(-1);
   $('stop').hidden = !(active || connecting || between || phase === 'armed' || phase === 'paused');
   $('heard').hidden = !transcript;
   $('heard').textContent = transcript ? 'You: “' + transcript.trim() + '”' : '';
@@ -94,6 +119,10 @@ function unlock() {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) throw new Error('Web Audio is unavailable in this browser.');
     clock = new Context();
+    outputGain = clock.createGain();
+    outputGain.connect(clock.destination);
+    pacer.output = outputGain;
+    devices.bindAudio(clock, outputGain);
     clock.onstatechange = () => {
       if (clock?.state !== 'running' && ['armed','paused','count-in','practice','cue','gap','orient','checkin','between','connecting'].includes(phase))
         stop('Audio was interrupted. Start again when you’re ready.');
@@ -102,6 +131,7 @@ function unlock() {
   for (const [side, name] of [['Left','leftBeat'], ['Right','rightBeat']]) {
     if (!pacer.spoken.has(side)) bufferFor(name).then(clip => pacer.spoken.set(side, clip)).catch(() => {});
   }
+  for (const name of ['steady','mirrored']) void bufferFor(name).catch(() => {});
   return clock.resume();
 }
 
@@ -128,6 +158,7 @@ function stop(message = 'Practice stopped. Start again when you’re ready.', re
   previous?.setWindow(null);
   if (!retainVoice) previous?.close();
   phase = 'stopped';
+  devices.reset();
   transcript = '';
   voiceIssue = '';
   sayStatus('Practice stopped', message);
@@ -139,7 +170,7 @@ function countClick() {
   node.frequency.value = 320;
   gain.gain.setValueAtTime(.09, at);
   gain.gain.exponentialRampToValueAtTime(.001, at + .065);
-  node.connect(gain).connect(clock.destination);
+  node.connect(gain).connect(outputGain);
   node.onended = () => { node.disconnect(); gain.disconnect(); if (countTone === node) countTone = null; };
   node.start(at); node.stop(at + .07); countTone = node;
 }
@@ -154,7 +185,7 @@ function betweenRounds() {
   $('timer').textContent = '15 s';
   $('progress').firstElementChild.style.width = '100%';
   if (voice?.ready) {
-    sayStatus('Listening · GPT Live', 'How did that feel? Describe the touches, or say “repeat”, “slower”, or “stop”.');
+    sayStatus('Listening · GPT Live', 'How did that feel? Describe the touches, or say “repeat”, “slower”, “faster”, or “stop”.');
     idleTimer = setTimeout(() => { if (phase === 'between') stop('Microphone closed after two minutes between rounds.'); }, 120_000);
   } else sayStatus(voice ? 'Connecting microphone' : 'Round complete', voiceIssue || 'Repeat at this pace or try a slower round.');
   render();
@@ -170,6 +201,21 @@ async function finishRound() {
   render();
   await playCue('checkin',ticket);
   if (ticket === generation) betweenRounds();
+}
+
+function checkRoundFeedback(state) {
+  const side = mirror.readyForRound ? court.dataset.foot || null : null;
+  const name = roundFeedback.observe(state.practiceSeconds, side, mirror.sampleNumber);
+  if (!name || state.remaining < 4) return;
+  const current = roundFeedback;
+  feedbackLine = cueText[name];
+  pacer.stop();
+  render();
+  void playCue(name,generation).finally(() => {
+    if (current !== roundFeedback) return;
+    feedbackLine = '';
+    if (phase === 'practice') render();
+  });
 }
 
 function tick() {
@@ -189,7 +235,8 @@ function tick() {
   if ($('timer').textContent !== left + ' s') $('timer').textContent = left + ' s';
   $('progress').firstElementChild.style.width = 100 * state.practiceSeconds / session.plan.workSeconds + '%';
   if ($('pitch').dataset.phase !== phase) render();
-  pacer.tick(session);
+  if (phase === 'practice') checkRoundFeedback(state);
+  pacer.tick(session, true, !feedbackLine);
   frame = requestAnimationFrame(tick);
 }
 
@@ -202,6 +249,8 @@ function startRound() {
   cancelSounds();
   voice?.setWindow(generation);
   round++;
+  roundFeedback = new RoundFeedback();
+  feedbackLine = '';
   lastCount = 0;
   phase = 'count-in';
   session = new GuidedSession(clock, practicePlan({pace:selected.id}));
@@ -249,7 +298,7 @@ function playCue(name, ticket) {
       if (settled || ticket !== generation || clock.state !== 'running') { cancel(); return; }
       source = clock.createBufferSource();
       source.buffer = buffer;
-      source.connect(clock.destination);
+      source.connect(outputGain);
       source.onended = () => finish(ticket === generation && clock.state === 'running');
       source.start();
     }).catch(cancel);
@@ -305,6 +354,8 @@ async function voiceAction(action) {
   }
   if (action === 'pause' && ['count-in','practice'].includes(phase)) {
     session.pause();
+    cancelClip?.();
+    feedbackLine = '';
     cancelAnimationFrame(frame);
     pacer.stop();
     phase = 'paused';
@@ -314,13 +365,16 @@ async function voiceAction(action) {
     render();
     return {status:'paused',elapsed:session.snapshot().elapsed};
   }
-  if (phase !== 'between' || !['repeat','easier','start'].includes(action)) return {status:'ignored'};
+  if (phase !== 'between' || !['repeat','easier','faster','start'].includes(action)) return {status:'ignored'};
   if (action === 'start') action = 'repeat';
   clearTimeout(idleTimer);
   const ticket = ++generation;
   const before = selected;
-  selected = adjacentPace(selected.id, action === 'easier' ? -1 : 0);
-  const name = action === 'repeat' ? 'repeat' : before === selected ? 'floor' : 'easier';
+  const direction = {easier:-1, repeat:0, faster:1}[action];
+  selected = adjacentPace(selected.id, direction);
+  let name = action;
+  if (action === 'easier' && before === selected) name = 'floor';
+  if (action === 'faster') name = before === selected ? 'ceiling' : 'faster' + selected.bpm;
   const result = {previousPace:before.id, selectedPace:selected.id, cuesPerMinute:selected.bpm, paceChanged:before !== selected};
   voice?.setWindow(null);
   phase = 'cue';
@@ -359,7 +413,7 @@ for (const pace of PACES) {
   $('presets').append(button);
 }
 
-async function manualRound(slower = false) {
+async function manualRound(direction = 0) {
   // Manual input owns the next action even if microphone permission is pending.
   if (!['connecting','ready','between','stopped'].includes(phase)) return;
   if (phase === 'connecting') { voice?.close(); voice = null; mirror.stop(); phase = 'ready'; }
@@ -368,7 +422,7 @@ async function manualRound(slower = false) {
   try {
     await unlock();
     if (ticket !== generation) return;
-    if (slower) selected = adjacentPace(selected.id,-1);
+    selected = adjacentPace(selected.id,direction);
     transcript = ''; voiceIssue = '';
     if (!startRound()) throw new Error('Audio could not start. Try again with the page visible.');
   } catch (error) { if (ticket === generation) stop(error.message); }
@@ -387,7 +441,9 @@ function connect(withCamera) {
   let audioReady;
   try { audioReady = unlock(); } catch (error) { stop(error.message); return; }
   const live = new LiveCoach({
-    getMicrophone:() => mirror.getMicrophone(withCamera),
+    getMicrophone:() => mirror.getMicrophone(withCamera, devices.micId, devices.cameraId),
+    onTrack:track => devices.attachTrack(track),
+    onWindow:() => render(),
     onReady: async () => {
       if (voice !== live) return;
       await audioReady.catch(() => {});
@@ -410,6 +466,7 @@ function connect(withCamera) {
     onFailure: message => {
       if (voice !== live) return;
       voice = null; voiceIssue = message;
+      devices.reset();
       if (['connecting','armed','orient'].includes(phase)) {
         phase = continuing ? 'between' : 'ready';
         mirror.stop();
@@ -422,10 +479,24 @@ function connect(withCamera) {
     },
     onWords: delta => {
       transcript = (transcript + delta).slice(-350);
+      devices.words(transcript);
       $('heard').hidden = false;
       $('heard').textContent = 'You: “' + transcript.trim() + '”';
     },
-    onAction: voiceAction,
+    onAction: async action => {
+      devices.showReceipt(transcript.trim() ? 'Heard “' + transcript.trim() + '”. Checking command…' : 'Coach received the command.');
+      transcript = '';
+      const result = await voiceAction(action);
+      const feedback = {
+        count_in_started:'Count-in started at ' + result.cuesPerMinute + ' cues per minute.',
+        waiting_for_feet:'Start received. Waiting for both shoes to come into view.',
+        stopped:'Practice stopped.', paused:'Practice paused.', resumed:'Practice resumed.',
+        explained:'Coach explained the drill.', ignored:'That command is unavailable at this point.',
+        count_in_not_started:'Count-in did not start. Use Repeat round when ready.',
+      };
+      if (feedback[result.status]) devices.showReceipt(feedback[result.status]);
+      return result;
+    },
   });
   voice = live;
   audioReady.catch(() => live.fail('Audio could not start. Tap to try again.'));
@@ -438,7 +509,8 @@ $('start-round').onclick = () => void voiceAction('start');
 $('pause-round').onclick = () => void voiceAction('pause');
 $('manual').onclick = () => void manualRound();
 $('repeat').onclick = () => void manualRound();
-$('slower').onclick = () => void manualRound(true);
+$('slower').onclick = () => void manualRound(-1);
+$('faster').onclick = () => void manualRound(1);
 $('stop').onclick = () => stop();
 function leave() {
   if (phase !== 'ready' && phase !== 'stopped' || cancelClip) stop('Session ended when you left the practice screen.');

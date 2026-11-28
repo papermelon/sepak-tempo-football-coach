@@ -4,12 +4,18 @@ A football rolls out of reach in the middle of practice. Tell Coach what happene
 
 The one-second Coach introduction was generated through the paid Seedance API using the team’s original clay portrait.
 
+This snapshot matches published **Site version 16**, source `86683db501b43dcf67498bb2b75d3b7338efe8cc`.
+
 ## Try one round
 
 1. Choose **Play demo with sound** to see Coach plant one foot and pass the ball across with the inside of the other. You can also skip straight to practice.
 2. At **Comfortable · 60**, choose **Start training** and allow the camera and microphone. Step back until your head, shoes and ball fit in the live view. Stand still to sync your avatar. Say **“start”** or choose **Start round**. If you say “start” before both shoes are visible, Coach asks you to step back and remembers to start the count-in when you are in frame. For voice-only or button controls, open **Other ways to practise**.
 3. After the five-second count-in, follow the spoken “Left” and “Right” cues for 15 seconds. When Coach asks how it felt and **Listening · GPT Live** appears, say **“The ball keeps getting away from me.”** The pace drops to **Slow · 40**. Coach asks you to keep each touch short, leaves one beat, then starts the next count-in.
 4. Say **“pause”** during practice and **“resume”** to continue that round. Between rounds, **“repeat”** keeps the pace and **“stop”** finishes the session. Asking for an easier pace at 40 gets a cue acknowledging the lower limit.
+
+Open **Camera and audio settings** to select a camera or microphone, mute either side of the conversation, or play a speaker test tone. A level meter shows whether the microphone picks up sound. The listening status shows which commands are available, and an on-screen receipt reports the result. Supported browsers can route audio to another speaker or headset. Other browsers use the device’s sound output settings.
+
+During the drill, Coach gives one short encouragement. Between rounds, “faster” selects the next pace preset, up to 80 cues per minute.
 
 Camera frames stay in the browser. Foot movement and shoulder shifts animate the avatar. GPT Live acts on the player's speech, and the timer measures practice time.
 

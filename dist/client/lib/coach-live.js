@@ -1,7 +1,7 @@
 // Associate a tool call with the practice phase in which the player spoke.
 export class LiveCoach {
-  constructor({onReady, onFailure, onWords, onAction, getMicrophone, arcade = false}) {
-    Object.assign(this, {onReady, onFailure, onWords, onAction, getMicrophone, arcade});
+  constructor({onReady, onFailure, onWords, onAction, getMicrophone, onTrack, onWindow, arcade = false}) {
+    Object.assign(this, {onReady, onFailure, onWords, onAction, getMicrophone, onTrack, onWindow, arcade});
     this.abort = new AbortController();
     this.calls = new Set();
     this.windows = new Map();
@@ -19,6 +19,7 @@ export class LiveCoach {
         track.enabled = false;
         track.onended = () => this.fail('The microphone disconnected. Tap to reconnect.');
         this.sender = pc.addTrack(track, stream);
+        this.onTrack?.(track);
       }
       // Local timed coaching clips are the only audio sent to the speakers.
       pc.ontrack = ({track}) => { track.enabled = false; };
@@ -55,22 +56,28 @@ export class LiveCoach {
   async replaceMicrophone(track) {
     if (!this.sender || this.closed) { track.stop(); return; }
     const previous = this.stream.getAudioTracks()[0];
-    track.enabled = !!(this.ready && this.listening !== null);
+    track.enabled = !!(this.ready && !this.userMuted && this.listening !== null);
     try { await this.sender.replaceTrack(track); }
     catch (error) { track.stop(); throw error; }
     if (this.closed) { track.stop(); return; }
-    track.enabled = !!(this.ready && this.listening !== null);
+    track.enabled = !!(this.ready && !this.userMuted && this.listening !== null);
     track.onended = () => this.fail('The microphone disconnected. Tap to reconnect.');
     this.stream = new MediaStream([track]);
+    this.onTrack?.(track);
     previous.onended = null;
     previous.stop();
+  }
+  setMuted(muted) {
+    this.userMuted = muted;
+    this.windows.clear();
+    this.setWindow(this.listening);
   }
   setWindow(windowId) {
     if (this.listening !== windowId) this.windows.clear();
     this.listening = windowId;
-    const open = !this.closed && this.ready && windowId !== null;
+    const open = !this.closed && this.ready && !this.userMuted && windowId !== null;
     this.stream?.getAudioTracks().forEach(track => { track.enabled = !!open; });
-
+    this.onWindow?.();
   }
   send(event) {
     if (this.channel?.readyState === 'open') this.channel.send(JSON.stringify(event));
@@ -82,6 +89,7 @@ export class LiveCoach {
       return;
     }
     if (this.closed) return;
+    if (this.userMuted && ['session.input_transcript.delta','session.delegation.created'].includes(packet.type)) return;
     if (packet.type === 'session.started') {
       clearTimeout(this.timeout);
       this.ready = true;
@@ -99,8 +107,8 @@ export class LiveCoach {
       let args;
       try { args = JSON.parse(call.arguments); } catch { /* Invalid tool arguments. */ }
       const toolName = this.arcade ? 'arcade_control' : 'drill_control';
-      const actions = this.arcade ? ['start'] : ['easier','repeat','stop','start','pause','help'];
-      if (this.listening !== null && this.windows.get(packet.delegation_id) === this.listening && call.name === toolName &&
+      const actions = this.arcade ? ['start'] : ['easier','faster','repeat','stop','start','pause','help'];
+      if (!this.userMuted && this.listening !== null && this.windows.get(packet.delegation_id) === this.listening && call.name === toolName &&
           args && Object.keys(args).length === 1 && actions.includes(args.action)) {
         result = await this.onAction(args.action);
       }

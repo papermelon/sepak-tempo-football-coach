@@ -21,6 +21,26 @@
   <div class="page">
     <main>
       <div class="intro"><h1>Football <em>Coach</em></h1><p>Use a real football. Set your laptop far enough back to see your head and both shoes.</p></div>
+      <section class="device-bar" aria-label="Training devices">
+        <p id="listen-state" role="status">Microphone off</p>
+        <p id="voice-receipt" role="status" hidden></p>
+        <details id="device-settings"><summary>Camera and audio settings</summary>
+          <div class="device-grid">
+            <div><label for="video-input">Camera</label><select id="video-input"><option value="">System default camera</option></select></div>
+            <div><label for="audio-input">Microphone</label><select id="audio-input"><option value="">System default microphone</option></select></div>
+            <div><label for="audio-output">Speaker or headphones</label><select id="audio-output"><option value="">System default output</option></select></div>
+          </div>
+          <p id="output-help"></p>
+          <div class="device-actions">
+            <button type="button" id="toggle-camera" disabled>Turn camera off</button>
+            <button type="button" id="toggle-mic" disabled aria-pressed="false">Mute microphone</button>
+            <button type="button" id="toggle-sound" aria-pressed="false">Mute coach audio</button>
+            <button type="button" id="test-sound">Test speaker</button>
+          </div>
+          <label for="mic-level">Microphone level</label> <meter id="mic-level" value="0" min="0" max="1" aria-describedby="mic-signal"></meter> <span id="mic-signal">Microphone level paused.</span>
+          <p id="device-message" role="status">Start training to grant access and see available device names.</p>
+        </details>
+      </section>
       <div class="layout">
         <section class="pitch-card" aria-label="Practice court">
           <div class="role-strip" aria-label="Practice roles">
@@ -45,7 +65,7 @@
             <div class="pitch-top"><span id="round-label">Inside-touch drill</span><span id="phase">Ready</span></div>
             <span class="player-identity">Your player</span>
             <div class="clay" aria-hidden="true"><div class="shadow"></div><div class="player"></div><img src="./assets/ball.svg" alt=""></div>
-            <div class="between-voice" hidden id="between-voice"><strong>Coach is listening</strong><span>Say “repeat”, “slower”, or “stop”.</span></div>
+            <div class="between-voice" hidden id="between-voice"><strong>Coach is listening</strong><span>Say “repeat”, “slower”, “faster”, or “stop”.</span></div>
             <div id="prompt" hidden><strong id="cue"></strong><span id="cue-detail"></span></div>
           </div>
           <p id="voice-hint" hidden></p>
@@ -74,9 +94,16 @@
             <button id="pause-round" hidden>Pause</button>
             <button class="primary" id="repeat" hidden>Repeat round</button>
             <button id="slower" hidden>Repeat slower</button>
+            <button id="faster" hidden>Repeat faster</button>
             <button id="stop" hidden>Stop</button>
           </div>
-          <p class="footnote">Camera images stay on your device. During practice, say “pause” or “stop”. Between rounds, ask for a repeat or an easier pace.</p>
+          <details id="voice-guide"><summary>Voice controls</summary>
+            <dl><dt>Ready</dt><dd>“Start” begins a round. With the camera on, step back until both feet are in view.</dd>
+              <dt>During a round</dt><dd>“Pause” holds your place. “Resume” continues.</dd>
+              <dt>Between rounds</dt><dd>“Repeat”, “slower”, or “faster” starts the next round. Tell Coach if the ball is getting away.</dd>
+              <dt>Help and finish</dt><dd>Ask “How do I do this?” when ready, paused, or between rounds. Say “stop” to end the session.</dd></dl>
+          </details>
+          <p class="footnote">Camera images stay on your device. During practice, say “pause” or “stop”. Between rounds, ask to repeat, go slower, or go faster.</p>
           <p><a href="./inworld-coach.html">Try the Inworld microphone test</a></p>
         </section>
       </div>
