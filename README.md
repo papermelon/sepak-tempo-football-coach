@@ -13,13 +13,7 @@ The one-second Coach introduction was generated through the paid Seedance API us
 
 Camera frames stay in the browser. Foot movement and shoulder shifts animate the avatar. GPT Live acts on the player's speech, and the timer measures practice time.
 
-## Hackathon contribution
-
-**Before 28 November 2026**, Sepak Tempo had a playable clay football arcade with art, music, keyboard, touch and camera inputs, and scoring. An existing local practice prototype supplied the alternating inside-touch drill, Web Audio clock, foot-lift tracking and the 40, 60 and 80 cues-per-minute presets.
-
-**During the Voice AI hackathon**, we built Football Coach around 15-second rounds. We added the animated Coach introduction, narrated clay demonstration, spoken left/right cues, camera calibration and voice controls for starting, pausing, resuming and adapting the next round. GPT Live interprets a request over WebRTC and calls the drill control. The browser applies the same pace controls as the buttons, plays the appropriate cue in a pre-rendered AI voice, and times the next count-in from the end of that cue.
-
-Arcade also gained hands-free starts during the hackathon. It reuses the local foot tracker for Keep-ups and Vs computer. With feet in frame, players can say “start round” or “start match” and play with the virtual ball.
+GPT Live interprets requests over WebRTC and calls the drill controls. The browser applies the same pace controls as the buttons, plays the matching prerecorded cue, and starts the next count-in after the cue and a beat.
 
 ## Run locally
 
