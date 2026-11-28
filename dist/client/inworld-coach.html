@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1e9d9">
+  <title>Inworld mic test · Sepak Tempo</title>
+  <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./coach.css">
+  <style>
+    .page{max-width:64rem}
+    .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .pitch-card img{display:block;width:100%;height:auto}
+    .coach-note{margin-top:1rem}
+    .receipt{margin-top:1.2rem;border-top:1px solid var(--line)}
+    .receipt div{display:flex;gap:1rem;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line)}
+    .receipt dd{margin:0;text-align:right;overflow-wrap:anywhere}
+    #events{padding-left:1.5rem;line-height:1.5} audio{width:100%}
+    @media(max-width:700px){.layout{grid-template-columns:1fr}.pitch-card img{max-height:25vh;object-fit:cover;object-position:center 30%}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="wordmark" href="./" aria-label="Sepak Tempo home">sepak<span>tempo<i>●</i></span></a>
+      <nav aria-label="Practice"><a href="./football-coach.html">Football Coach</a><a href="./inworld-coach.html" aria-current="page">Inworld mic test</a></nav>
+    </header>
+    <main>
+      <div class="intro"><h1>Inworld <em>mic test</em></h1></div>
+      <div class="layout">
+        <section class="pitch-card" aria-label="Practice pace">
+          <img src="./assets/coach-court.webp" alt="The inside-touch coach on the futsal court." width="1000" height="562">
+          <div class="scorebar"><div><small>Test pace · cues per minute</small><strong id="pace">60</strong></div></div>
+        </section>
+        <section class="controls" aria-labelledby="instructions">
+          <h2 id="instructions">Ask to slow down</h2>
+          <p class="guide">Start your mic and wait for <b>Listening</b>. Say “Slower please” or “The ball keeps getting away from me.”</p>
+          <p class="guide">Inworld transcribes your microphone audio. Your mic turns off when a phrase matches.</p>
+          <div class="actions">
+            <button class="primary" id="start" type="button">Start mic test</button>
+            <button id="stop" type="button" disabled>Disconnect</button>
+          </div>
+          <div class="coach-note"><h3 id="status" role="status">Ready</h3></div>
+          <dl class="receipt">
+            <div><dt>Final transcript</dt><dd id="last-transcript">Waiting for speech</dd></div>
+            <div><dt>Cues requested</dt><dd id="cues">0</dd></div>
+            <div><dt>Model tool calls</dt><dd id="tools">0</dd></div>
+          </dl>
+          <ol id="events" aria-label="Session events" aria-live="polite"></ol>
+          <audio controls autoplay id="audio" aria-label="Inworld cue"></audio>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="./lib/inworld-coach.js"></script>
+</body>
+</html>

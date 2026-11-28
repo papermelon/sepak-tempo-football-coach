@@ -1,0 +1,8 @@
+/football-coach.html
+  Permissions-Policy: camera=(self), microphone=(self)
+/football-coach
+  Permissions-Policy: camera=(self), microphone=(self)
+/
+  Permissions-Policy: camera=(self), microphone=(self)
+/index.html
+  Permissions-Policy: camera=(self), microphone=(self)

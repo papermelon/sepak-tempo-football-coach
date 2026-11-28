@@ -1,0 +1,95 @@
+.turn-heading { flex-wrap: wrap; }
+.turn-heading h2 { margin-right: auto; }
+.turn-heading .actions { margin: 0; }
+#camera-idle { display: none; }
+.between-voice {
+  position: absolute;
+  inset: auto 0 0;
+  padding: .8rem 1rem;
+  background: #173341ed;
+  color: #fff9ed;
+  text-align: center;
+}
+.between-voice strong, .between-voice span { display: block; }
+.between-voice strong { font: 600 clamp(1.5rem, 3vw, 3.5rem)/1.05 Barlow, sans-serif; }
+.between-voice span { margin-top: .3rem; font-size: clamp(1rem, 1.7vw, 1.5rem); }
+
+@media (min-width: 781px) {
+  .page { max-width: 1630px; padding-inline: clamp(1rem, 2.5vw, 3rem); }
+  header { min-height: 54px; }
+  .intro { margin: .7rem 0 .85rem; }
+  .intro h1 { font-size: clamp(2.6rem, 4.3vw, 4.2rem); }
+  .layout { grid-template-columns: minmax(0, 3.2fr) minmax(235px, 1fr); gap: clamp(1rem, 2vw, 2rem); }
+  .role-strip > div { padding-block: .35rem; }
+  #coach-demo { padding: .8rem; }
+  .coach-stage { width: 100%; height: clamp(275px, 52vh, 640px); aspect-ratio: auto; margin: .65rem 0; background: #204940; }
+  #coach-portrait { object-fit: contain; }
+  .demo-caption { min-height: 0; font-size: 1.15rem; }
+  .layout:has(.pitch-card[data-intro="turn"]) { display: block; }
+  .pitch-card[data-intro="turn"] {
+    --view-height: clamp(245px, 41vh, 480px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "roles roles" "bar bar" "heading heading" "camera player" "score score" "progress progress";
+    background: var(--cream);
+    align-items: start;
+  }
+  .role-strip { grid-area: roles; }
+  .mirror-bar { grid-area: bar; }
+  .turn-heading { grid-area: heading; padding: .45rem .8rem; }
+  #pitch { grid-area: player; height: var(--view-height); min-height: 0; }
+  #mirror-setup, #camera-idle { grid-area: camera; min-width: 0; }
+  .pitch-card[data-intro="turn"]:has(#mirror-setup[hidden]) #camera-idle {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    height: var(--view-height);
+    padding: 1rem;
+    background: #243f43;
+    color: #fff9ed;
+    text-align: center;
+  }
+  #camera-idle h3 { margin: 0; font: 600 2rem Barlow, sans-serif; }
+  #camera-idle p { margin: .35rem 0; max-width: 19rem; line-height: 1.4; }
+  #mirror-setup { display: flex; flex-direction: column; }
+  #mirror-setup > h3, #mirror-setup > p { display: none; }
+  #coach-feet-dock { padding: 0; }
+  #mirror-setup .feet-panel { display: block; }
+  #mirror-setup .feet-view { height: var(--view-height); aspect-ratio: auto !important; border-radius: 0; border: 0; }
+  #mirror-setup .feet-tag { display: block; font-size: 1rem; }
+  #mirror-setup .mirror-preview { display: none; }
+  #mirror-setup .feet-status { min-height: 0; margin: .35rem .75rem; }
+  #mirror-setup .feet-actions { margin: .35rem .65rem; }
+  .scorebar { grid-area: score; padding-block: .55rem; }
+  #pace-readout, .scorebar strong#timer { font-size: clamp(2.25rem, 3.4vw, 3.8rem); }
+  #progress { grid-area: progress; }
+  .pitch[data-phase="practice"] #cue { font-size: clamp(3rem, 4.7vw, 5rem); }
+  .pitch[data-phase="practice"] #cue-detail { font-size: 1.15rem; }
+  .pitch[data-phase="practice"] .player { bottom: 25%; height: 68%; }
+  .pitch[data-phase="practice"] .clay img { bottom: 27%; }
+  .layout:has(.pitch-card[data-intro="turn"]) .controls { margin-top: 1rem; }
+}
+@media (max-width: 780px) {
+  #mirror-setup.compact .feet-panel { display: block; }
+  #mirror-setup.compact .feet-view { width: 100%; }
+  #mirror-setup.compact .feet-tag { display: block; }
+}
+
+.setup-start { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin: .65rem 0; }
+.setup-start button, #start-options button { border: 1px solid var(--ink); border-radius: 6px; padding: .65rem 1rem; font: 600 1rem Arial,sans-serif; min-height: 44px; }
+.setup-start .primary, #start-round { background: var(--ink); color: var(--cream); }
+#start-options > summary { cursor: pointer; padding: .65rem .25rem; font-size: .9rem; }
+#start-options[open] > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+#start-options button { background: var(--cream); color: var(--ink); }
+.pitch-card[data-intro="watch"] > .mirror-bar { display: none; }
+#voice-hint { grid-column: 1/-1; grid-area: hint; margin: 0; padding: .4rem .85rem; color: #fff9ed; background: #275b52; font: 600 clamp(1.4rem,2.4vw,2rem)/1.15 Barlow,sans-serif; text-align:center; }
+@media(min-width:781px) {
+  .pitch-card[data-intro="turn"] { grid-template-areas: "roles roles" "bar bar" "heading heading" "camera player" "hint hint" "score score" "progress progress"; }
+}
+
+.setup-tip { margin: 0 0 .5rem; line-height: 1.4; }
+
+@media (min-width: 781px) {
+  .pitch-card[data-intro="turn"]:is([data-view="voice"],[data-view="manual"]) #camera-idle { display: none; }
+  .pitch-card[data-intro="turn"]:is([data-view="voice"],[data-view="manual"]) #pitch { grid-column: 1 / -1; }
+}

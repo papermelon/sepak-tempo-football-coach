@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1e9d9">
+  <meta name="description" content="Practise alternating inside touches with a football and a voice coach that can change the pace.">
+  <title>Sepak Tempo: Football Coach</title>
+  <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./coach.css">
+  <link rel="stylesheet" href="./coach-demo.css">
+  <link rel="stylesheet" href="./feet.css">
+  <link rel="stylesheet" href="./coach-laptop.css">
+  <link rel="stylesheet" href="./mode-header.css">
+</head>
+<body>
+  <header class="mode-header">
+    <a class="mode-brand" href="./" aria-label="Sepak Tempo home">sepak<span>tempo<i>●</i></span></a>
+    <nav aria-label="Game mode"><a href="./">Arcade</a><a href="./football-coach.html" aria-current="page">Football Coach</a></nav>
+  </header>
+  <div class="page">
+    <main>
+      <div class="intro"><h1>Football <em>Coach</em></h1><p>Use a real football. Set your laptop far enough back to see your head and both shoes.</p></div>
+      <div class="layout">
+        <section class="pitch-card" aria-label="Practice court">
+          <div class="role-strip" aria-label="Practice roles">
+            <div><span class="role-mark coach-mark" aria-hidden="true"></span><span><b>Coach</b><small>AI instructor</small></span></div>
+            <div><span class="role-mark player-mark" aria-hidden="true">7</span><span><b>Your player</b><small>Movement mirror</small></span></div>
+          </div>
+          <div class="mirror-bar"><span id="mirror-state" role="status">Camera off · Player still</span></div>
+          <section id="coach-demo" data-side="left" aria-labelledby="demo-title">
+            <div class="demo-heading"><h2 id="demo-title">Watch Coach</h2><span id="demo-frame" hidden></span></div>
+            <div id="demo-starts" class="setup-start"></div>
+            <p class="setup-tip">Allow camera and mic, step back with the ball, then say “start”.</p>
+            <div class="coach-stage">
+              <img id="coach-portrait" width="1000" height="562" src="./assets/coach-court.webp" alt="Your grey-haired coach in teal stands beside a futsal ball on the clay court.">
+              <div class="demo-board" id="demo-board" hidden></div>
+            </div>
+            <p class="demo-caption" id="demo-caption" aria-live="polite">Watch the ball travel from one foot to the other.</p>
+            <div class="demo-buttons"><button id="demo-play" type="button">Play demo with sound</button></div>
+
+          </section>
+          <div class="turn-heading" id="turn-heading" hidden><h2 tabindex="-1" id="turn-title">Your turn</h2><button type="button" id="demo-replay">Replay demo</button></div>
+          <div class="pitch" data-phase="ready" id="pitch">
+            <div class="pitch-top"><span id="round-label">Inside-touch drill</span><span id="phase">Ready</span></div>
+            <span class="player-identity">Your player</span>
+            <div class="clay" aria-hidden="true"><div class="shadow"></div><div class="player"></div><img src="./assets/ball.svg" alt=""></div>
+            <div class="between-voice" hidden id="between-voice"><strong>Coach is listening</strong><span>Say “repeat”, “slower”, or “stop”.</span></div>
+            <div id="prompt" hidden><strong id="cue"></strong><span id="cue-detail"></span></div>
+          </div>
+          <p id="voice-hint" hidden></p>
+          <div class="scorebar"><div><small>Selected pace</small><strong id="pace-readout">Comfortable · 60</strong></div><div><small id="timer-label">Round length</small><strong id="timer" role="timer">15 s</strong></div></div>
+          <div id="progress"><i></i></div>
+          <div id="camera-idle"><h3>Your camera</h3><p>With the camera on, your full frame appears here.</p></div>
+          <section id="mirror-setup" hidden aria-labelledby="mirror-title"><h3 id="mirror-title">Sync your player</h3><p>Angle the camera to fit your head, both shoes and the ball. Stand still to sync, then lift one foot to check your player.</p><div id="coach-feet-dock"></div></section>
+        </section>
+        <section class="controls" aria-labelledby="drill-title">
+          <h2 id="drill-title">Alternating inside touches</h2>
+          <p class="guide">Place the ball between your feet. On “Left” or “Right”, use the inside of that foot to pass it a short way across.</p>
+          <fieldset id="paces"><legend>Pace <span>cues per minute</span></legend><div class="presets" id="presets"></div></fieldset>
+          <div class="coach-note" aria-live="polite" aria-atomic="true">
+            <span class="coach-speaker">Coach</span>
+            <h3 id="voice-state">How to start</h3>
+            <p id="message">Start training, allow camera and microphone access, then step back and say “start”.</p>
+            <p class="heard" id="heard" hidden></p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="mic">Start training</button>
+            <details id="start-options"><summary>Other ways to practise</summary><div>
+              <button id="voice-only">Use voice only</button>
+              <button id="manual">Use manual controls</button>
+            </div></details>
+            <button id="start-round" hidden>Start round</button>
+            <button id="pause-round" hidden>Pause</button>
+            <button class="primary" id="repeat" hidden>Repeat round</button>
+            <button id="slower" hidden>Repeat slower</button>
+            <button id="stop" hidden>Stop</button>
+          </div>
+          <p class="footnote">Camera images stay on your device. During practice, say “pause” or “stop”. Between rounds, ask for a repeat or an easier pace.</p>
+          <p><a href="./inworld-coach.html">Try the Inworld microphone test</a></p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="./lib/football-coach.js"></script>
+</body>
+</html>

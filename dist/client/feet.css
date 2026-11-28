@@ -1,0 +1,37 @@
+.feet-panel{min-width:0;color:var(--ink,#173341);font:1rem/1.4 Arial,sans-serif}
+.feet-view{aspect-ratio:4/3;position:relative;isolation:isolate;overflow:hidden;background:#173341;border:2px solid #173341;border-radius:12px;margin:0}
+.feet-view video,.feet-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.feet-view video{transform:scaleX(-1)}
+.feet-view canvas{pointer-events:none}
+.feet-tag{position:absolute;top:.6rem;left:.6rem;background:#fff8e9;color:#173341;padding:.3rem .6rem;border-radius:5px;font-size:.8rem;font-weight:700}
+.feet-status{margin:.65rem 0;min-height:2.8em}
+.feet-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+#coach-feet-dock { padding: .7rem; }
+.feet-actions button { border: 1px solid #173341; background: #fff8e9; color: #173341; border-radius: 6px; padding: .55rem .8rem; min-height: 44px; font: 700 .9rem Arial,sans-serif; cursor: pointer; }
+.feet-actions button:disabled { opacity: .55; cursor: default; }
+.feet-actions [data-enable] { background: #173341; color: #fff8e9; }
+.pitch[data-phase="practice"] #prompt { inset: auto 0 0; padding: .4rem; background: #132e36df; }
+.pitch[data-phase="practice"] #cue { font-size: clamp(1.7rem, 3vw, 3rem); }
+.pitch[data-phase="practice"] #cue-detail { font-size: .9rem; }
+.pitch[data-phase="practice"] .player { bottom: 20%; }
+@media (max-width: 780px) { .pitch { min-height: 225px; } }
+.mirror-bar { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.25rem .75rem; background:#e6ece1; border-bottom:1px solid #b6c4ba; }
+#mirror-state { font-size:.82rem; color:#294b42; }
+#mirror-connect { min-height:44px; padding:.4rem; border:0; background:transparent; color:#234c41; font-weight:700; font-size:.85rem; text-decoration:underline; text-underline-offset:3px; }
+#mirror-setup h3 { margin:0; padding:.7rem 1rem .25rem; font:600 1.4rem Barlow,sans-serif; }
+.mirror-preview { position:absolute; bottom:.4rem; right:.4rem; width:24%; max-width:100px; padding:.2rem; background:#fff9ed; border:2px solid #244974; border-radius:6px; text-align:center; }
+.mirror-preview span { display:block; width:100%; aspect-ratio:1; background:url('./assets/clay-player-atlas.png') 0 0/300% 200%; }
+.mirror-preview b { display:block; color:#173341; font:600 .9rem Barlow,sans-serif; }
+.pitch-card[data-foot="left"] :is(.player,.mirror-preview span) { background-position:100% 0; }
+.pitch-card[data-foot="right"] :is(.player,.mirror-preview span) { background-position:50% 0; }
+#mirror-setup.compact > h3, #mirror-setup.compact > p, #mirror-setup.compact .feet-actions,
+#mirror-setup.compact .feet-tag, #mirror-setup.compact .mirror-preview { display:none; }
+#mirror-setup.compact .feet-panel { display:flex; align-items:center; gap:.7rem; }
+#mirror-setup.compact .feet-view { flex:0 0 78px; }
+#mirror-setup.compact .feet-status { margin:0; min-height:0; font-size:.83rem; }
+.mirror-bar { flex-wrap:wrap; justify-content:flex-start; }
+#mirror-state { margin-right:auto; }
+#camera-only { min-height:44px; padding:.4rem; border:0; background:transparent; font-size:.85rem; color:#234c41; text-decoration:underline; text-underline-offset:3px; }
+
+.pitch .player { left:calc(50% + var(--mirror-x,0%)); transform:translateX(-50%) rotate(var(--mirror-tilt,0deg)); transform-origin:50% 90%; transition:left .1s linear,transform .1s linear; }
+@media(prefers-reduced-motion:reduce){ .pitch .player { transition:none; } }

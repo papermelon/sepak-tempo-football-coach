@@ -1,0 +1,34 @@
+.rally-mode-selector{margin:0 0 13px}
+.rally-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9e2d3;border:1px solid #d5cdbc;border-radius:6px;padding:4px}
+.rally-mode-options button{border:0;background:transparent;border-radius:4px;padding:10px 6px;font-size:11px;font-weight:bold}
+.rally-mode-options button[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:0 1px 3px #17334120}
+.rally-mode-hint{font-size:10px;line-height:1.4;margin:7px 2px 0;color:#596d69}
+body.playing .rally-mode-selector{display:none}
+.rally-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.rally-scoreboard{position:absolute;top:52px;left:16px;right:16px;height:60px;display:flex;align-items:center;justify-content:center;gap:30px;background:#fff8e9f2;border:1px solid #ddc8a5;border-radius:6px;box-shadow:0 3px 0 #583d2322;z-index:9;color:var(--ink)}
+.rally-score{display:flex;gap:13px;align-items:center;min-width:100px;justify-content:center}
+.rally-score>span{font-size:9px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.rally-score strong{font:34px/1 Barlow}.rally-score.human strong{color:#b94826}.rally-score.computer strong{color:#277e7b}
+.rally-score-rule{font-size:8px;letter-spacing:1.3px;color:#64736a;white-space:nowrap}
+.rally-opponent{position:absolute;transform:translateX(-50%);z-index:1}
+.rally-opponent-sprite{position:absolute;inset:0;background:url('./assets/clay-player-atlas.png') 0 0/300% 200%;filter:drop-shadow(2px 3px 2px #35221430);transform-origin:50% 96%}
+.rally-opponent>span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:6px;font-weight:bold;letter-spacing:1px;color:#fff8e9;background:#173341da;padding:3px 5px;border-radius:3px;white-space:nowrap;z-index:2}
+.rally-opponent-shadow{position:absolute;bottom:2%;left:23%;width:54%;height:8%;background:#37241244;border-radius:50%;filter:blur(3px)}
+.rally-net{position:absolute;left:9%;right:9%;z-index:2;border-top:4px solid #fff8e9;filter:drop-shadow(1px 4px 2px #17334133)}
+.rally-net-mesh{position:absolute;inset:0;border-bottom:2px solid #fff8e9c7;background:repeating-linear-gradient(90deg,transparent 0 9px,#f7eedeb3 9px 10px),repeating-linear-gradient(0deg,transparent 0 8px,#f7eedeb3 8px 9px);background-color:#17334117}
+.rally-net>i{position:absolute;top:-8px;bottom:-12px;width:6px;background:#173341;border:1px solid #4c6970;border-radius:3px}
+.rally-net>i:first-of-type{left:-3px}.rally-net>i:last-of-type{right:-3px}
+.rally-status{position:absolute;top:119px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);background:#fff8e9e8;color:var(--ink);font-size:9px;font-weight:bold;letter-spacing:.5px;border-radius:5px;padding:7px 11px;white-space:nowrap;z-index:9}
+.rally-status.rally-contact-now{background:#ed6036;color:#fff8e9;box-shadow:0 0 0 3px #fff8e999}
+.rally-active .input-live{top:153px}
+.rally-active .feedback{z-index:10}
+@media(max-width:800px){.rally-scoreboard{gap:20px}.rally-mode-selector{margin-bottom:12px}.rally-status{font-size:8px}.rally-active .input-live{top:151px}}
+@media(max-width:500px){.rally-scoreboard{top:44px;left:11px;right:11px;height:55px;gap:14px}.rally-score{min-width:72px;gap:7px}.rally-score>span{font-size:7px;letter-spacing:.5px}.rally-score strong{font-size:29px}.rally-score-rule{font-size:6px;letter-spacing:.7px}.rally-status{top:106px;font-size:8px;padding:6px 9px}.rally-active .input-live{top:136px}.rally-mode-options button{padding:10px 5px}.rally-net{left:7%;right:7%;border-top-width:3px}.rally-opponent>span{font-size:5px;letter-spacing:.5px;top:-12px}}
+@media(max-height:500px) and (min-width:601px){.rally-mode-selector{margin-bottom:9px}.rally-mode-options button{font-size:9px;padding:7px 3px}.rally-mode-hint{font-size:8px;margin-top:5px}.rally-scoreboard{top:33px;left:10px;right:10px;height:44px;gap:20px}.rally-score{min-width:80px;gap:9px}.rally-score>span{font-size:7px}.rally-score strong{font-size:25px}.rally-score-rule{font-size:7px}.rally-status{top:81px;padding:4px 8px;font-size:7px}.rally-active .input-live{top:106px;padding:3px 6px}.rally-net{border-top-width:3px}.rally-opponent>span{font-size:5px;top:-10px}.rally-net-mesh{background-size:auto}}
+@media(prefers-reduced-motion:reduce){.rally-mode-options button{transition:none}}
+
+.rally-scoreboard{padding:0 38px 0 8px}.rally-pause{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid #b9b9a9;background:transparent;color:var(--ink);font-size:13px;pointer-events:auto;display:grid;place-items:center}.rally-pause:not(:disabled):active{transform:translateY(-48%)}
+@media(max-height:500px) and (min-width:601px){.rally-pause{width:26px;height:26px;font-size:11px}}
+
+#strafe-controls{display:flex;align-items:center;gap:8px;margin:12px 0;grid-column:1/-1}#strafe-controls button{border:1px solid var(--line);border-radius:5px;background:var(--cream);padding:10px;min-height:40px;font-size:11px;touch-action:none}#strafe-controls small{flex:1;text-align:center;font-size:9px;line-height:1.5}.court-option:disabled{opacity:.7;cursor:default}
+@media(max-width:800px){#playing-controls>#strafe-controls{grid-row:3}#playing-controls>#practice-start{grid-row:4}}

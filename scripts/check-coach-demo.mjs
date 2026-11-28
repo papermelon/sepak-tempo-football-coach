@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE) : 'playwright');
+const origin = process.env.COACH_URL || 'http://127.0.0.1:4188';
+const browser = await chromium.launch({channel:process.env.CHROMIUM_CHANNEL || undefined});
+const evidence = '.local/evidence';
+await mkdir(evidence,{recursive:true});
+try {
+  const page = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  const errors = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  await page.addInitScript(() => {
+    window.guideAudio = null;
+    const NativeAudio = window.Audio;
+    window.Audio = class extends NativeAudio {
+      constructor(url) {
+        super(url);
+        if (url?.endsWith('/watch.mp3')) window.guideAudio = this;
+      }
+    };
+    navigator.mediaDevices.getUserMedia = () => { throw new Error('Unexpected sensor request'); };
+  });
+  await page.goto(origin + '/football-coach.html');
+  const visible = (id) => page.locator('#' + id).isVisible();
+  const stage = state => page.waitForFunction(state => document.querySelector('.pitch-card').dataset.intro === state,state);
+  await stage('watch');
+  assert.ok(await visible('coach-portrait'));
+  assert.equal(await visible('demo-board'),false);
+  await page.locator('#coach-portrait').evaluate(img => img.decode());
+  await page.screenshot({path:evidence + '/watch-coach-mobile.png',fullPage:true});
+  assert.ok(await page.getByText('Your player',{exact:true}).first().isVisible());
+  await page.click('#demo-play');
+  await page.waitForFunction(() => window.guideAudio.currentTime > .1);
+  assert.match(await page.locator('#coach-portrait').getAttribute('src'),/coach-court\.webp$/);
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.side === 'left');
+  assert.ok(await visible('demo-board'));
+  assert.ok(await visible('pose-left'));
+  assert.ok(await page.locator('#pose-left .tapping-leg use').isVisible());
+  assert.equal(await page.locator('#coach-demo').getAttribute('data-pose'),'left');
+  const initialBall = await page.locator('#touch-ball').getAttribute('transform');
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('#touch-ball').getAttribute('transform'),initialBall);
+  assert.notEqual(await page.locator('.still-route').evaluate(node => getComputedStyle(node).display),'none');
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.side === 'right',null,{timeout:10_000});
+  assert.match(await page.locator('#demo-caption').innerText(), /right foot/);
+  assert.ok(await visible('pose-right'));
+  assert.notEqual(await page.locator('#touch-ball').getAttribute('transform'),initialBall);
+  await page.click('#demo-play');
+  assert.equal(await page.locator('#coach-demo').getAttribute('data-side'),'intro');
+  await stage('turn');
+  assert.ok(await visible('demo-replay'));
+  assert.ok(await visible('mic'));
+  assert.ok(await visible('start-options'));
+  assert.deepEqual(requests.filter(path => path.includes('/api/coach') || path.endsWith('.task')),[]);
+  await page.click('#demo-replay');
+  await stage('watch');
+  await page.locator('#demo-starts summary').click();
+  assert.ok(await page.locator('#demo-starts #manual').isVisible());
+  await page.click('#demo-starts #manual');
+  await page.waitForFunction(() => document.querySelector('#pitch').dataset.phase === 'count-in');
+  assert.ok(await page.evaluate(() => window.guideAudio.paused));
+  assert.equal(await visible('demo-replay'),false);
+  await page.click('#stop');
+  assert.equal(await visible('coach-demo'),false);
+  assert.equal(await visible('demo-replay'),false);
+  for (const width of [320,844,1280]) {
+    await page.setViewportSize({width,height:width===844?390:800});
+    await page.reload();
+    await stage('watch');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.screenshot({path:evidence + '/watch-coach-desktop.png',fullPage:true});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.click('#demo-play');
+  assert.match(await page.locator('#coach-portrait').getAttribute('src'),/coach-glance\.webp$/);
+  await page.locator('#coach-portrait').evaluate(img => img.decode());
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.side === 'left');
+  assert.equal(await page.locator('.still-route').evaluate(node => getComputedStyle(node).display),'none');
+  const contact = await page.locator('#touch-ball').getAttribute('transform');
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.pose === 'transfer');
+  assert.notEqual(await page.locator('#touch-ball').getAttribute('transform'),contact);
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.side === 'right');
+  assert.equal(await page.locator('#coach-demo').getAttribute('data-pose'),'right');
+  await page.locator('.coach-stage').screenshot({path:evidence + '/watch-coach-right-contact.png'});
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.pose === 'left');
+  await page.waitForFunction(contact => document.querySelector('#touch-ball').getAttribute('transform') === contact,contact);
+  await page.locator('.coach-stage').screenshot({path:evidence + '/watch-coach-left-contact.png'});
+  await page.reload();
+  await page.route('**/audio/coach/watch.mp3', route => route.abort('failed'));
+  await page.click('#demo-play');
+  await page.waitForFunction(() => document.querySelector('#coach-demo').dataset.side === 'right',null,{timeout:10_000});
+  await stage('turn');
+  assert.deepEqual(errors,[]);
+  console.log('Coach portrait and motion, reduced motion, two full-body contacts with ball travel and weight transfer, silent playback, replay, skip, first-round-only handoff, sensor isolation and responsive layouts passed.');
+} finally { await browser.close(); }

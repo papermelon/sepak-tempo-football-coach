@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#efe6d5"><meta name="description" content="Lift either foot to kick the virtual ball in Keep-ups or Vs computer.">
+  <title>Sepak Tempo — The Tiny Football Club</title>
+  <link rel="icon" href="./assets/ball-takraw.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="./assets/clay-idle-atlas.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./feet.css">
+  <link rel="stylesheet" href="./arcade-feet.css">
+  <link rel="stylesheet" href="./mode-header.css">
+</head>
+<body>
+  <header class="mode-header">
+    <a class="mode-brand" href="./" aria-label="Sepak Tempo home">sepak<span>tempo<i>●</i></span></a>
+    <nav aria-label="Game mode"><a href="./" aria-current="page">Arcade</a><a href="./football-coach.html">Football Coach</a></nav>
+  </header>
+<div class="app">
+  <main>
+    <section class="intro" id="intro">
+      <div><h1>Keep it <em>up.</em></h1></div>
+      <div class="intro-copy"><p>Lift your feet to kick the virtual ball. <span id="intro-duration">30 seconds.</span></p></div>
+    </section>
+    <div class="game-layout">
+      <section class="court-shell" aria-label="Sepak Tempo game court">
+        <div class="court" id="court">
+          <div class="court-top"><span class="court-label" id="court-label">SINGAPORE</span><span class="live-pill" id="court-state">READY</span></div>
+          <div class="hud" id="hud" hidden><div><small id="score-label">SCORE</small><strong id="score">0</strong></div><div class="combo-stat"><small>STREAK</small><strong><span id="combo">0</span><i>×</i></strong></div><div class="time-stat"><small id="time-label">TIME LEFT</small><strong id="time">30</strong></div><button id="pause" class="pause-button" aria-label="Pause game">Ⅱ</button></div>
+          <div class="player-shadow" id="player-shadow"></div><div class="player" id="player" role="img" aria-label="Young clay footballer with dark curly hair"></div>
+          <div class="ball-shadow" id="ball-shadow"></div><img class="ball" id="ball" src="./assets/ball.svg" alt="Football">
+          <div class="ball-cue" id="ball-cue" hidden>LEFT FOOT</div>
+          <div class="foot-target left-target" id="target-0" hidden><span>1</span></div><div class="foot-target right-target" id="target-1" hidden><span>2</span></div>
+          <div class="live-finger left-finger" id="live-finger-0" hidden><span class="finger-level"><i></i></span><b>LEFT FOOT</b><small>resting</small></div><div class="live-finger right-finger" id="live-finger-1" hidden><span class="finger-level"><i></i></span><b>RIGHT FOOT</b><small>resting</small></div>
+          <div class="input-live" id="input-live" hidden><span class="input-finger"><b>INDEX · LEFT</b><span class="finger-level" id="input-meter-0"><i></i></span></span><span id="finger-state">Relax fingers to reset</span><span class="input-finger right"><b>MIDDLE · RIGHT</b><span class="finger-level" id="input-meter-1"><i></i></span></span></div>
+          <div class="impact" id="impact" aria-hidden="true" hidden></div>
+          <div class="court-camera-dock" id="court-camera-dock"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="count-in" id="count-in" hidden></div>
+        </div>
+        <div class="rhythm-bar">
+          <div id="idle-lane" class="idle-lane"><span class="beat-dots">● &nbsp; ● &nbsp; ● &nbsp; ●</span><span>PICK A TRACK TO START.</span><b>80 BPM ↗</b></div>
+          <div id="active-lane" class="active-lane" hidden><div class="lane-instruction">KICK<br><b>HERE ↓</b></div><div class="lane" id="lane"><div class="hit-zone"></div><div class="hit-line"></div><div id="notes"></div></div><div class="lane-end">NEXT<br>←</div></div>
+        </div>
+      </section>
+      <div id="arcade-feet-dock"></div>
+      <aside class="control-card">
+        <div id="home-controls">
+          <h2>Play a round.</h2>
+          <button id="equipment" class="equipment-button" aria-haspopup="dialog"><img id="equipment-ball" src="./assets/ball.svg" alt=""><span><small>YOUR SETUP</small><b id="equipment-summary">Neighbourhood · Football</b></span><span aria-hidden="true">↗</span></button>
+          <details class="music-settings"><summary>Music <span>3 tracks</span></summary><div class="track-heading"><span>TRACK</span><button id="preview-track" class="text-button">▶ Preview</button></div>
+          <div class="track-list" id="track-list" role="group" aria-label="Choose a track"></div></details>
+          <div class="duration-control"><label for="round-duration">ROUND <output id="duration-label" for="round-duration">30s</output></label><input id="round-duration" type="range" min="0" max="2" step="1" value="1" aria-valuetext="30 seconds"><div aria-hidden="true"><span>15s</span><span>30s</span><span>60s</span></div></div>
+          <div class="difficulty" role="group" aria-label="Choose game difficulty"><button data-mode="easy" class="selected" aria-pressed="true">Easy</button><button data-mode="intermediate" aria-pressed="false">Intermediate</button><button data-mode="hard" aria-pressed="false">Hard</button></div><p id="difficulty-hint" class="difficulty-hint">Wide hit window · one kick every 2 beats</p><button id="play-feet" class="primary-button">Play with your feet <span>→</span></button><details id="backup-controls"><summary>Other controls</summary><label class="gesture-choice" for="gesture-mode">HAND CONTROLS<select id="gesture-mode" aria-describedby="gesture-hint"><option value="fingers">One-hand fingers</option><option value="punches">Two seated punches</option></select></label><p id="gesture-hint" class="gesture-hint">Rest your elbow and extend a finger.</p><label class="auto-foot-choice" id="auto-foot-choice"><input id="auto-foot" type="checkbox" checked><span>Auto foot <small>Webcam: you time it, we choose the foot.</small></span></label>
+          <button id="webcam" class="primary-button"><span class="camera-icon">▣</span> Use hand controls <span>↗</span></button>
+          <button id="keyboard" class="secondary-button">Use keyboard or touch <span><kbd>A</kbd> <kbd>L</kbd></span></button></details>
+          <p class="privacy"><span>◈</span> Camera stays on your device.</p>
+        </div>
+        <div id="playing-controls" hidden>
+          <h2 id="play-heading">Keep it up.</h2>
+          <p class="play-instructions" id="play-instructions">Hit the matching key when a note reaches the line.</p><button id="practice-start" class="primary-button" hidden>Start 30-second round <span>→</span></button>
+          <p id="last-result" class="last-result" aria-live="polite">Waiting for your first kick</p>
+          <div class="kick-pads"><button id="left-kick" class="kick-pad left"><b id="left-key">A</b><span>LEFT FOOT</span></button><button id="right-kick" class="kick-pad right"><b id="right-key">L</b><span>RIGHT FOOT</span></button></div>
+          <label class="sensitivity" id="play-sensitivity" hidden>Smaller move <input id="sensitivity-play" type="range" min="35" max="85" value="55" aria-label="Finger extension needed to kick"><span>Larger move</span></label>
+          <div class="calibration-tools"><button id="reset-rest" class="text-button" hidden>Reset resting position</button><button id="recalibrate" class="text-button" hidden>Relearn all positions</button></div><div class="session-label"><span id="mode-label">EASY</span></div><button id="leave" class="text-button">← Exit</button>
+        </div>
+        <div class="arcade-utilities" role="group" aria-label="Arcade settings"><button class="text-button" id="help">How to play <span>?</span></button><button class="icon-button" id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen" hidden>⛶</button><button class="icon-button" id="sound" aria-label="Mute sound" title="Mute sound">♫</button></div>
+      </aside>
+    </div>
+    <footer><button class="text-button" id="music-credits">Music credits</button></footer>
+  </main>
+</div>
+<dialog id="equipment-dialog" class="modal equipment-modal" aria-labelledby="equipment-title">
+  <div class="equipment-header"><h2 id="equipment-title">Your setup.</h2><button id="close-equipment" class="close-button" aria-label="Close your setup">×</button></div>
+  <div class="equipment-layout">
+    <div class="equipment-preview" id="equipment-preview-court" role="img" aria-label="Your clay player on the selected court">
+      <span class="equipment-player-label">YOUR PLAYER</span>
+      <div class="equipment-preview-shadow" aria-hidden="true"></div>
+      <div class="equipment-preview-player" id="equipment-preview-player" aria-hidden="true"></div>
+      <img class="equipment-preview-ball" id="equipment-preview-ball" src="./assets/ball.svg" alt="">
+    </div>
+    <div class="equipment-choices">
+      <div class="equipment-tabs" role="tablist" aria-label="Customize your setup">
+        <button id="equipment-tab-venue" role="tab" data-setup-tab="venue" aria-selected="true" aria-controls="equipment-panel-venue">Venue</button>
+        <button id="equipment-tab-ball" role="tab" data-setup-tab="ball" aria-selected="false" aria-controls="equipment-panel-ball" tabindex="-1">Ball</button>
+      </div>
+      <section class="equipment-panel" id="equipment-panel-venue" role="tabpanel" aria-labelledby="equipment-tab-venue"><div id="court-options" class="court-options" role="group" aria-label="Choose a court"></div></section>
+      <section class="equipment-panel" id="equipment-panel-ball" role="tabpanel" aria-labelledby="equipment-tab-ball" hidden><div id="ball-options" class="ball-options" role="group" aria-label="Choose a ball"></div><p id="ball-description" class="ball-description" aria-live="polite"></p></section>
+    </div>
+  </div>
+  <div class="equipment-footer"><button id="equipment-done" class="primary-button">Back to play <span>→</span></button></div>
+</dialog>
+<dialog id="setup-dialog" class="modal setup-modal">
+  <button class="close-button" id="close-setup" aria-label="Close camera setup">×</button><h2>Curled to extended.</h2>
+
+  <p class="modal-copy" id="posture-copy">Rest your elbow, palm toward the camera. Keep both fingers comfortably curled and slightly apart. Extend one at a time to kick.</p>
+  <div id="setup-camera-dock"><div id="camera-box" class="camera-box"><video id="camera-video" autoplay muted playsinline></video><canvas id="camera-overlay" width="640" height="480"></canvas><div id="camera-placeholder">↟<span>Show index and middle fingers</span></div><span class="tracking-pill" id="tracking-status">CAMERA OFF</span></div></div>
+  <div class="setup-meters"><div><b>INDEX · LEFT</b><span class="finger-level" id="setup-meter-0"><i></i></span><small id="setup-finger-0">set rest first</small></div><div><b>MIDDLE · RIGHT</b><span class="finger-level" id="setup-meter-1"><i></i></span><small id="setup-finger-1">set rest first</small></div></div>
+  <div class="calibration-steps" aria-label="Calibration steps"><button id="step-0" class="current" disabled>1. Curled rest</button><button id="step-1" disabled>2. Extend index</button><button id="step-2" disabled>3. Extend middle</button></div><div id="calibration-nav" class="calibration-nav" hidden><button id="calibration-back" class="text-button">← Back</button><button id="calibration-rest" class="text-button">Redo rest</button><button id="calibration-reset" class="text-button">Start over</button></div><p id="camera-message" class="camera-message" aria-live="polite">We only track one hand. Nothing is recorded or uploaded.</p>
+  <label class="sensitivity">Smaller move <input id="sensitivity-setup" type="range" min="35" max="85" value="55" aria-label="Finger extension needed to kick"><span>Larger move</span></label>
+  <button class="primary-button" id="camera-action">Enable camera <span>↗</span></button><button class="text-button" id="setup-keyboard">Use A / L instead</button>
+</dialog>
+<dialog id="feet-dialog" class="modal feet-dialog" aria-labelledby="feet-setup-title"><button class="close-button" id="feet-close" aria-label="Close camera setup">×</button><h2 id="feet-setup-title">Set up your foot camera</h2><p class="modal-copy">Arcade uses a virtual ball. Face your camera with your head and both shoes in view, then stand still. Lift one foot at a time to kick.</p><button type="button" id="feet-voice" class="feet-start">Enable camera + voice start</button><p id="feet-voice-status" role="status" aria-live="polite">Say “start round” once you’re in position. GPT Live listens during setup.</p><div id="feet-setup-dock"></div><button id="feet-start" class="feet-start" disabled>Start round</button><button id="feet-backup" class="feet-alt">Other controls</button></dialog>
+<dialog id="pause-dialog" class="modal compact-modal"><h2 id="pause-title">Paused.</h2><p class="modal-copy" id="pause-copy">Your score and the music are paused.</p><button id="resume" class="primary-button">Resume <span>→</span></button><button id="pause-exit" class="text-button">End this round</button></dialog>
+<dialog id="result-dialog" class="modal result-modal"><h2 id="result-title">Nice footwork!</h2><p id="result-subtitle">A little rhythm goes a long way.</p><div class="result-score"><strong id="final-score">0</strong><span>POINTS</span></div><div class="result-stats"><div><b id="final-perfect">0</b><span>PERFECT</span></div><div><b id="final-combo">0</b><span>BEST STREAK</span></div><div><b id="final-accuracy">0%</b><span>HIT RATE</span></div></div><div class="personal-best" id="personal-best"></div><button id="replay" class="primary-button">Play again <span>↗</span></button><button id="result-exit" class="text-button">Exit</button></dialog>
+<dialog id="help-dialog" class="modal help-modal"><button id="close-help" class="close-button" aria-label="Close instructions">×</button><h2>How to play</h2><ol><li><b>Get both feet in view.</b><p>Set your standing position with both feet flat on the floor.</p></li><li><b>Lift to kick.</b><p>Lift the foot shown on screen, then put it down before the next kick. Keep the movement small.</p></li><li><b>Follow the cue.</b><p>Move on “KICK NOW”. Hits send the ball up; misses drop it. Easy gives a wide hit window. Intermediate tightens it; Hard adds a kick every beat.</p></li></ol><p class="help-tip">Other controls: hands, touch or keyboard <kbd>A</kbd> / <kbd>L</kbd>. Perfect = 1,000 points; Great = 600.</p><button id="help-done" class="primary-button">Back to Arcade <span>→</span></button></dialog>
+<dialog id="credits-dialog" class="modal credits-modal"><button id="close-credits" class="close-button" aria-label="Close music credits">×</button><h2>Music credits</h2><ul id="credit-tracks"></ul><p>Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod (incompetech.com)</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>.</p><p>Game edits: beat-aligned 60-second excerpts, re-encoded at 128 kbps with a short fade-out. BPM values from the composer’s catalogue. Original tracks are linked above.</p></dialog>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
